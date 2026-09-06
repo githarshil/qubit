@@ -1,0 +1,243 @@
+import React, { useState, useEffect } from 'react';
+import { supabase } from './supabaseClient';
+import AuthPage from './pages/AuthPage';
+import DashboardPage from './pages/DashboardPage';
+import LessonPage from './pages/LessonPage';
+import LabPage from './pages/LabPage';
+import HeroSection from './components/HeroSection';
+import { CURRICULUM } from './data/curriculum';
+import CuttingMatBackground from './components/CuttingMatBackground';
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [currentScreen, setCurrentScreen] = useState('hero'); // 'hero', 'auth', 'dashboard', 'lesson', 'lab'
+  const [selectedLevel, setSelectedLevel] = useState(null);
+  const [selectedMission, setSelectedMission] = useState(null);
+
+  // User progress state (stored in localStorage or Supabase)
+  const [userProgress, setUserProgress] = useState(() => {
+    const saved = localStorage.getItem('quantum_quest_progress');
+    if (saved) {
+      try { return JSON.parse(saved); } catch {}
+    }
+    return {
+      xp: 300,
+      completedLevels: ['level-1', 'level-2'],
+      completedChallenges: [],
+      badges: ['Quantum Apprentice']
+    };
+  });
+
+  // Save progress locally whenever it changes
+  useEffect(() => {
+    localStorage.setItem('quantum_quest_progress', JSON.stringify(userProgress));
+  }, [userProgress]);
+
+  // Centralized Navigation with Browser History (Back / Forward) support
+  const navigateTo = (screen, replace = false) => {
+    if (replace) {
+      window.history.replaceState({ screen }, '', `#${screen}`);
+    } else {
+      window.history.pushState({ screen }, '', `#${screen}`);
+    }
+    setCurrentScreen(screen);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Helper to resolve screen from state, hash, or pathname (e.g. /login, /lab, /dashboard)
+  const resolveScreenFromLocation = (screenFromState = null) => {
+    if (screenFromState) return screenFromState;
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+    const path = rawPath.split('/')[0];
+
+    const pathMap = {
+      'hero': 'hero',
+      'auth': 'auth',
+      'login': 'auth',
+      'signup': 'auth',
+      'dashboard': 'dashboard',
+      'lesson': 'lesson',
+      'lab': 'lab',
+      'mission': 'lab',
+      'results': 'lab',
+      'profile': 'dashboard',
+    };
+
+    if (hash && pathMap[hash]) return pathMap[hash];
+    if (path && pathMap[path]) return pathMap[path];
+    return 'hero';
+  };
+
+  // Sync with browser Back and Forward buttons
+  useEffect(() => {
+    const handlePopState = (e) => {
+      const targetScreen = resolveScreenFromLocation(e.state?.screen);
+      setCurrentScreen(targetScreen);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    window.addEventListener('hashchange', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('hashchange', handlePopState);
+    };
+  }, []);
+
+  // Check auth and initial screen on mount
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        setUser(session.user);
+      } else {
+        // Check if demo user was saved
+        const demoUser = localStorage.getItem('quantum_quest_demo_user');
+        if (demoUser) {
+          try {
+            setUser(JSON.parse(demoUser));
+          } catch {}
+        }
+      }
+
+      // Check URL path or hash if specific screen requested
+      const initialScreen = resolveScreenFromLocation();
+      window.history.replaceState({ screen: initialScreen }, '', `#${initialScreen}`);
+      setCurrentScreen(initialScreen);
+      setLoading(false);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        setUser(session.user);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const handleAuthenticated = (authedUser) => {
+    setUser(authedUser);
+    localStorage.setItem('quantum_quest_demo_user', JSON.stringify(authedUser));
+    navigateTo('dashboard');
+  };
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    localStorage.removeItem('quantum_quest_demo_user');
+    setUser(null);
+    navigateTo('auth');
+  };
+
+  const handleSelectLevel = (level) => {
+    setSelectedLevel(level);
+    navigateTo('lesson');
+  };
+
+  const handleSelectMission = (mission) => {
+    setSelectedMission(mission || CURRICULUM.challenge);
+    navigateTo('lab');
+  };
+
+  const handleQuizComplete = (levelId, xpGained) => {
+    setUserProgress(prev => {
+      const alreadyCompleted = prev.completedLevels.includes(levelId);
+      return {
+        ...prev,
+        xp: prev.xp + (alreadyCompleted ? 0 : xpGained),
+        completedLevels: alreadyCompleted ? prev.completedLevels : [...prev.completedLevels, levelId]
+      };
+    });
+  };
+
+  const handleMissionComplete = (challengeId, xpGained) => {
+    setUserProgress(prev => {
+      const alreadyCompleted = prev.completedChallenges.includes(challengeId);
+      return {
+        ...prev,
+        xp: prev.xp + (alreadyCompleted ? 0 : xpGained),
+        completedChallenges: alreadyCompleted ? prev.completedChallenges : [...prev.completedChallenges, challengeId],
+        badges: prev.badges.includes('Entanglement Pioneer') ? prev.badges : [...prev.badges, 'Entanglement Pioneer']
+      };
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-chalkboard text-emerald-400 font-mono text-sm">
+        <div className="flex items-center gap-2">
+          <span className="w-3 h-3 rounded-full bg-emerald-400 animate-ping" />
+          <span>INITIALIZING QUANTUM LAB HYPERVISOR...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Render view
+  if (currentScreen === 'hero') {
+    return (
+      <main className="relative h-screen w-screen overflow-hidden selection:bg-amber-300 selection:text-slate-900 bg-[#094c41]">
+        <CuttingMatBackground />
+        <div className="relative z-10 h-full w-full">
+          <HeroSection
+            isAuthenticated={!!user}
+            onBeginJourney={() => {
+              const target = user ? 'dashboard' : 'auth';
+              navigateTo(target);
+            }}
+            onExploreUniverse={() => {
+              const target = user ? 'dashboard' : 'auth';
+              navigateTo(target);
+            }}
+            onLogin={() => {
+              navigateTo('auth');
+            }}
+          />
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="relative min-h-screen selection:bg-amber-300 selection:text-slate-900 bg-[#094c41]">
+      <CuttingMatBackground />
+
+      <div className="relative z-10">
+        {currentScreen === 'auth' && (
+          <AuthPage 
+            onAuthenticated={handleAuthenticated} 
+            onBack={() => navigateTo('hero')}
+          />
+        )}
+
+        {currentScreen === 'dashboard' && (
+          <DashboardPage
+            user={user}
+            userProgress={userProgress}
+            onSelectLevel={handleSelectLevel}
+            onSelectMission={handleSelectMission}
+            onSignOut={handleSignOut}
+            onGoToHero={() => navigateTo('hero')}
+          />
+        )}
+
+        {currentScreen === 'lesson' && (
+          <LessonPage
+            level={selectedLevel || CURRICULUM.levels[0]}
+            onBack={() => navigateTo('dashboard')}
+            onGoToMission={() => handleSelectMission(CURRICULUM.challenge)}
+            onQuizComplete={handleQuizComplete}
+          />
+        )}
+
+        {currentScreen === 'lab' && (
+          <LabPage
+            challenge={selectedMission || CURRICULUM.challenge}
+            onBack={() => navigateTo('dashboard')}
+            onCompleteMission={handleMissionComplete}
+          />
+        )}
+      </div>
+    </main>
+  );
+}
