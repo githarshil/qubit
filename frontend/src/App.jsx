@@ -4,14 +4,16 @@ import AuthPage from './pages/AuthPage';
 import DashboardPage from './pages/DashboardPage';
 import LessonPage from './pages/LessonPage';
 import LabPage from './pages/LabPage';
+import ProfilePage from './pages/ProfilePage';
 import HeroSection from './components/HeroSection';
+import ErrorBoundary from './components/ErrorBoundary';
 import { CURRICULUM } from './data/curriculum';
 import CuttingMatBackground from './components/CuttingMatBackground';
 
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [currentScreen, setCurrentScreen] = useState('hero'); // 'hero', 'auth', 'dashboard', 'lesson', 'lab'
+  const [currentScreen, setCurrentScreen] = useState('hero'); // 'hero', 'auth', 'dashboard', 'lesson', 'lab', 'profile'
   const [selectedLevel, setSelectedLevel] = useState(null);
   const [selectedMission, setSelectedMission] = useState(null);
 
@@ -62,7 +64,7 @@ export default function App() {
       'lab': 'lab',
       'mission': 'lab',
       'results': 'lab',
-      'profile': 'dashboard',
+      'profile': 'profile',
     };
 
     if (hash && pathMap[hash]) return pathMap[hash];
@@ -148,6 +150,18 @@ export default function App() {
         completedLevels: alreadyCompleted ? prev.completedLevels : [...prev.completedLevels, levelId]
       };
     });
+
+    // Sync to Supabase if authenticated
+    if (user?.id) {
+      supabase.rpc('record_quantum_mission_completion', {
+        p_user_id: user.id,
+        p_level_id: null,
+        p_challenge_id: null,
+        p_xp_gained: xpGained,
+        p_circuit: null,
+        p_hint_unlocked: false
+      }).catch(err => console.warn('Supabase quiz sync notice:', err));
+    }
   };
 
   const handleMissionComplete = (challengeId, xpGained) => {
@@ -160,6 +174,18 @@ export default function App() {
         badges: prev.badges.includes('Entanglement Pioneer') ? prev.badges : [...prev.badges, 'Entanglement Pioneer']
       };
     });
+
+    // Sync to Supabase if authenticated
+    if (user?.id) {
+      supabase.rpc('record_quantum_mission_completion', {
+        p_user_id: user.id,
+        p_level_id: null,
+        p_challenge_id: challengeId === 'bell-state' ? 'cccccccc-cccc-cccc-cccc-cccccccccccc' : null,
+        p_xp_gained: xpGained,
+        p_circuit: { solved: true },
+        p_hint_unlocked: false
+      }).catch(err => console.warn('Supabase mission sync notice:', err));
+    }
   };
 
   if (loading) {
@@ -203,40 +229,54 @@ export default function App() {
       <CuttingMatBackground />
 
       <div className="relative z-10">
-        {currentScreen === 'auth' && (
-          <AuthPage 
-            onAuthenticated={handleAuthenticated} 
-            onBack={() => navigateTo('hero')}
-          />
-        )}
+        <ErrorBoundary>
+          {currentScreen === 'auth' && (
+            <AuthPage 
+              onAuthenticated={handleAuthenticated} 
+              onBack={() => navigateTo('hero')}
+            />
+          )}
 
-        {currentScreen === 'dashboard' && (
-          <DashboardPage
-            user={user}
-            userProgress={userProgress}
-            onSelectLevel={handleSelectLevel}
-            onSelectMission={handleSelectMission}
-            onSignOut={handleSignOut}
-            onGoToHero={() => navigateTo('hero')}
-          />
-        )}
+          {currentScreen === 'dashboard' && (
+            <DashboardPage
+              user={user}
+              userProgress={userProgress}
+              onSelectLevel={handleSelectLevel}
+              onSelectMission={handleSelectMission}
+              onGoToProfile={() => navigateTo('profile')}
+              onSignOut={handleSignOut}
+              onGoToHero={() => navigateTo('hero')}
+            />
+          )}
 
-        {currentScreen === 'lesson' && (
-          <LessonPage
-            level={selectedLevel || CURRICULUM.levels[0]}
-            onBack={() => navigateTo('dashboard')}
-            onGoToMission={() => handleSelectMission(CURRICULUM.challenge)}
-            onQuizComplete={handleQuizComplete}
-          />
-        )}
+          {currentScreen === 'profile' && (
+            <ProfilePage
+              user={user}
+              userProgress={userProgress}
+              onSelectLevel={handleSelectLevel}
+              onSelectMission={handleSelectMission}
+              onBackToDashboard={() => navigateTo('dashboard')}
+              onSignOut={handleSignOut}
+            />
+          )}
 
-        {currentScreen === 'lab' && (
-          <LabPage
-            challenge={selectedMission || CURRICULUM.challenge}
-            onBack={() => navigateTo('dashboard')}
-            onCompleteMission={handleMissionComplete}
-          />
-        )}
+          {currentScreen === 'lesson' && (
+            <LessonPage
+              level={selectedLevel || CURRICULUM.levels[0]}
+              onBack={() => navigateTo('dashboard')}
+              onGoToMission={() => handleSelectMission(CURRICULUM.challenge)}
+              onQuizComplete={handleQuizComplete}
+            />
+          )}
+
+          {currentScreen === 'lab' && (
+            <LabPage
+              challenge={selectedMission || CURRICULUM.challenge}
+              onBack={() => navigateTo('dashboard')}
+              onCompleteMission={handleMissionComplete}
+            />
+          )}
+        </ErrorBoundary>
       </div>
     </main>
   );

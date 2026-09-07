@@ -4,6 +4,7 @@ import Pushpin from '../components/Pushpin';
 import Tape from '../components/Tape';
 import Stamp from '../components/Stamp';
 import NovaMascot from '../components/NovaMascot';
+import { calculateLevelProgress } from '../utils/progression';
 import { 
   Atom, 
   Award, 
@@ -12,7 +13,8 @@ import {
   BookOpen, 
   Cpu, 
   LogOut,
-  Zap
+  Zap,
+  User
 } from 'lucide-react';
 
 export default function DashboardPage({ 
@@ -20,6 +22,7 @@ export default function DashboardPage({
   userProgress, 
   onSelectLevel, 
   onSelectMission, 
+  onGoToProfile,
   onSignOut,
   onGoToHero
 }) {
@@ -28,6 +31,7 @@ export default function DashboardPage({
   // Calculate dynamic status based on user progress
   const hasCompletedBellState = userProgress?.completedChallenges?.includes('bell-state');
   const currentXP = userProgress?.xp || (hasCompletedBellState ? 450 : 300);
+  const lvlProg = calculateLevelProgress(currentXP);
 
   return (
     <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto">
@@ -52,7 +56,13 @@ export default function DashboardPage({
               </span>
             </div>
             <div className="text-xs text-slate-600 font-hand text-base flex items-center gap-2 flex-wrap">
-              <span>Cadet: <strong className="text-slate-900">{user?.email?.split('@')[0] || 'Explorer'}</strong> | Lab Sector 07</span>
+              <button 
+                onClick={onGoToProfile}
+                className="hover:text-amber-900 transition-colors text-left"
+                title="Open Cadet Profile Dossier"
+              >
+                Cadet: <strong className="text-slate-900 underline decoration-amber-400 decoration-wavy underline-offset-2">{user?.email?.split('@')[0] || 'Explorer'}</strong> | Lab Sector 07
+              </button>
               <span className="inline-flex items-center gap-1 font-mono text-[10px] bg-cyan-100 text-cyan-900 px-2 py-0.5 rounded-full border border-cyan-300 font-semibold">
                 <NovaMascot size="xs" state="idle" /> NOVA Online
               </span>
@@ -68,22 +78,33 @@ export default function DashboardPage({
               <span className="flex items-center gap-1 text-amber-600">
                 <Zap className="w-3.5 h-3.5 fill-amber-500" /> {currentXP} XP
               </span>
-              <span className="text-slate-400">LVL 2</span>
+              <span className="text-slate-500 font-bold">LVL {lvlProg.level}</span>
             </div>
             <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
               <div 
                 className="bg-gradient-to-r from-amber-500 to-emerald-500 h-full transition-all duration-700 rounded-full"
-                style={{ width: `${Math.min((currentXP / 500) * 100, 100)}%` }}
+                style={{ width: `${lvlProg.percentage}%` }}
               />
             </div>
           </div>
 
-          {/* Badges / Keys */}
+          {/* Badges / Dossier / Actions */}
           <div className="flex items-center gap-2">
             <div className="flex items-center gap-1.5 px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-xl font-mono text-xs font-bold shadow-sm">
               <Award className="w-4 h-4 text-emerald-600" />
               <span>{hasCompletedBellState ? '2 BADGES' : '1 BADGE'}</span>
             </div>
+
+            {onGoToProfile && (
+              <button
+                onClick={onGoToProfile}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 rounded-xl font-mono text-xs font-bold shadow-sm transition-all hover:scale-105 active:scale-95"
+                title="View Quantum Player Dossier & Profile"
+              >
+                <User className="w-4 h-4 text-amber-800" />
+                <span>DOSSIER</span>
+              </button>
+            )}
 
             {onGoToHero && (
               <button
