@@ -9,7 +9,12 @@ import {
   ArrowRight, 
   CheckCircle2, 
   XCircle, 
-  Cpu 
+  Cpu, 
+  BookOpen, 
+  HelpCircle,
+  Sparkles,
+  ChevronRight,
+  RotateCcw
 } from 'lucide-react';
 
 export default function LessonPage({ 
@@ -21,8 +26,10 @@ export default function LessonPage({
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [quizScore, setQuizScore] = useState(null);
+  const [activeTab, setActiveTab] = useState(0);
 
   const quiz = level?.quiz || [];
+  const sections = level?.sections || [];
 
   const handleSelectOption = (qId, optionIdx) => {
     if (submitted) return;
@@ -51,38 +58,61 @@ export default function LessonPage({
     }
   };
 
+  const scrollToSection = (idx) => {
+    setActiveTab(idx);
+    const element = document.getElementById(`section-${idx}`);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
+
   return (
-    <div className="min-h-screen p-4 md:p-8 max-w-5xl mx-auto">
-      {/* Navigation Top Bar */}
-      <div className="mb-6 flex items-center justify-between">
+    <div className="min-h-screen p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full select-none">
+      
+      {/* ========================================================================= */}
+      {/* 1. NAVIGATION BAR & STATUS                                                */}
+      {/* ========================================================================= */}
+      <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <button
           onClick={onBack}
-          className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-xs font-semibold rounded-lg border border-slate-600 transition-all flex items-center gap-1.5"
+          className="btn-ghost-tactile text-xs px-3.5 py-1.5 rounded-xl"
         >
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Mission Control
+          <ArrowLeft className="w-3.5 h-3.5 text-emerald-400" />
+          <span>Back to Syllabus</span>
         </button>
 
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs text-amber-300 font-bold bg-amber-400/20 px-2.5 py-1 rounded border border-amber-400/30">
-            SECTOR {level?.number}: {level?.title?.toUpperCase()}
+          <span className="font-mono text-[11px] text-amber-300 font-bold bg-amber-400/20 px-3 py-1 rounded-lg border border-amber-400/30 flex items-center gap-1.5">
+            <BookOpen className="w-3.5 h-3.5 text-amber-400" />
+            <span>SECTOR 0{level?.number}: {level?.title?.toUpperCase()}</span>
+          </span>
+          <span className="font-mono text-[11px] text-emerald-300 font-bold bg-emerald-500/20 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+            +50 XP
           </span>
         </div>
       </div>
 
-      {/* Main Manila Notebook File */}
-      <div className="relative bg-cream rounded-2xl p-6 md:p-10 shadow-paper-lift border-2 border-amber-300 text-slate-800 mb-10">
+      {/* ========================================================================= */}
+      {/* 2. MAIN RESEARCH NOTEBOOK MANILA DOSSIER                                  */}
+      {/* ========================================================================= */}
+      <article className="paper-card-lift p-6 sm:p-8 md:p-10 text-slate-800 mb-10 border-2 border-amber-300">
         <Pushpin color="red" className="absolute -top-3 left-10" />
         <Pushpin color="blue" className="absolute -top-3 right-10" />
         <Tape position="top" angle="-rotate-1" color="#f5ea92" className="-top-3 left-1/3 w-36" />
 
         {/* Notebook Header */}
-        <div className="border-b-2 border-slate-300 pb-4 mb-6">
-          <div className="flex justify-between items-start flex-wrap gap-2">
+        <header className="border-b-2 border-slate-300 pb-5 mb-6">
+          <div className="flex justify-between items-start flex-wrap gap-3">
             <div>
-              <span className="font-mono text-xs font-bold text-slate-500 uppercase tracking-wider">
-                QUANTUM LAB NOTEBOOK // RESEARCH DOSSIER
-              </span>
-              <h1 className="text-3xl font-extrabold text-slate-950 font-sans mt-1">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  QUANTUM LAB NOTEBOOK // SECTOR 0{level?.number}
+                </span>
+                <span className="font-mono text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded border border-amber-300 font-semibold">
+                  THEORY & PROOF
+                </span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 font-sans tracking-tight mt-1.5">
                 {level?.title}
               </h1>
               <p className="font-hand text-xl text-amber-900 mt-0.5">
@@ -91,52 +121,118 @@ export default function LessonPage({
             </div>
 
             {submitted && quizScore === quiz.length && (
-              <Stamp text="TEST PASSED" color="green" className="scale-110" />
+              <Stamp text="VERIFIED MASTERED" color="green" className="scale-110" />
             )}
           </div>
-        </div>
 
-        {/* Lesson Sections (Educational Content from markdown docs) */}
+          {/* Quick-Nav Chapter Pills */}
+          <nav className="mt-4 pt-3 border-t border-amber-200/60 flex flex-wrap gap-2 text-xs font-mono">
+            {sections.map((sec, idx) => (
+              <button
+                key={idx}
+                onClick={() => scrollToSection(idx)}
+                className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 ${
+                  activeTab === idx
+                    ? 'bg-amber-200 text-amber-950 font-bold border border-amber-400 shadow-sm'
+                    : 'bg-white/80 hover:bg-white text-slate-600 border border-slate-200'
+                }`}
+              >
+                <span className="text-[10px] font-bold opacity-75">§{idx + 1}</span>
+                <span className="truncate max-w-[140px] sm:max-w-none">{sec.heading.replace(/^\d+\.\s*/, '')}</span>
+              </button>
+            ))}
+            {quiz.length > 0 && (
+              <button
+                onClick={() => {
+                  const el = document.getElementById('knowledge-check-section');
+                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }}
+                className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold flex items-center gap-1"
+              >
+                <HelpCircle className="w-3 h-3 text-indigo-600" />
+                <span>Knowledge Check</span>
+              </button>
+            )}
+          </nav>
+        </header>
+
+        {/* ===================================================================== */}
+        {/* 3. PEDAGOGICAL CONTENT SECTIONS                                       */}
+        {/* ===================================================================== */}
         <div className="space-y-6 mb-10">
-          {level?.sections?.map((sec, idx) => (
-            <div key={idx} className="bg-white/70 p-4 rounded-xl border border-amber-200/80 shadow-sm">
-              <h3 className="text-base font-bold text-slate-900 font-sans mb-1.5">
-                {sec.heading}
-              </h3>
-              <p className="text-sm leading-relaxed text-slate-700 font-sans whitespace-pre-line mb-3">
-                {sec.content}
-              </p>
-              {sec.note && (
-                <div className="p-2.5 bg-amber-50 rounded-lg border-l-4 border-amber-400 text-xs font-mono text-amber-900 flex items-start gap-2.5">
-                  <NovaMascot size="xs" state="idle" className="mt-0.5" />
-                  <div>
-                    <strong className="text-amber-950">NOVA Field Note:</strong> {sec.note}
-                  </div>
+          {sections.map((sec, idx) => {
+            const isMathHeading = sec.heading.toLowerCase().includes('formalism') || sec.heading.toLowerCase().includes('matrix') || sec.heading.toLowerCase().includes('recipe') || sec.heading.toLowerCase().includes('canonical');
+            const isMisconception = sec.heading.toLowerCase().includes('not') || sec.heading.toLowerCase().includes('misconception');
+
+            return (
+              <section 
+                id={`section-${idx}`} 
+                key={idx} 
+                className="bg-white/80 p-5 rounded-xl border border-amber-200/90 shadow-sm space-y-3"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-amber-100 text-amber-900 font-mono text-xs font-bold flex items-center justify-center border border-amber-300">
+                    {idx + 1}
+                  </span>
+                  <h2 className="text-lg font-extrabold text-slate-900 font-sans tracking-tight">
+                    {sec.heading}
+                  </h2>
                 </div>
-              )}
-            </div>
-          ))}
+
+                {/* Section Content with tailored styling */}
+                <p className="text-sm leading-relaxed text-slate-700 font-sans whitespace-pre-line">
+                  {sec.content}
+                </p>
+
+                {/* Mathematical Formulation Callout */}
+                {sec.note && (
+                  <div className={
+                    isMisconception 
+                      ? 'callout-misconception text-xs font-mono flex items-start gap-2.5' 
+                      : isMathHeading 
+                      ? 'callout-math text-xs font-mono flex items-start gap-2.5' 
+                      : 'callout-nova text-xs font-mono flex items-start gap-2.5'
+                  }>
+                    <NovaMascot size="xs" state="idle" className="mt-0.5 flex-shrink-0" />
+                    <div>
+                      <strong className="tracking-wide">
+                        {isMisconception ? 'CRITICAL DISTINCTION: ' : isMathHeading ? 'MATHEMATICAL FORMALISM: ' : 'NOVA FIELD NOTE: '}
+                      </strong>
+                      <span className="font-mono text-slate-800">{sec.note}</span>
+                    </div>
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </div>
 
-        {/* Quiz / Knowledge Check Section (Matching quiz.png) */}
+        {/* ===================================================================== */}
+        {/* 4. INTERACTIVE KNOWLEDGE CHECK QUIZ                                   */}
+        {/* ===================================================================== */}
         {quiz.length > 0 && (
-          <div className="pt-6 border-t-2 border-slate-300">
-            <div className="flex items-center justify-between mb-4">
+          <section id="knowledge-check-section" className="pt-6 border-t-2 border-slate-300">
+            <div className="flex items-center justify-between mb-5 flex-wrap gap-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono font-bold uppercase bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded border border-indigo-300">
-                    KNOWLEDGE CHECK
+                  <span className="text-[10px] font-mono font-bold uppercase bg-indigo-100 text-indigo-900 px-2 py-0.5 rounded border border-indigo-300 flex items-center gap-1">
+                    <HelpCircle className="w-3 h-3 text-indigo-600" /> KNOWLEDGE CHECK
                   </span>
-                  <span className="text-xs font-mono text-slate-500">+50 XP REWARD</span>
+                  <span className="text-xs font-mono text-slate-500 font-semibold">+50 XP REWARD</span>
                 </div>
-                <h2 className="text-xl font-bold text-slate-900 font-sans mt-1">
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-sans mt-1">
                   Sector Comprehension Questions
                 </h2>
               </div>
 
               {submitted && (
-                <div className="font-mono text-xs font-bold px-3 py-1 bg-slate-900 text-white rounded-lg">
-                  SCORE: {quizScore} / {quiz.length}
+                <div className="font-mono text-xs font-bold px-3 py-1.5 bg-slate-900 text-white rounded-lg shadow flex items-center gap-2">
+                  <span>SCORE: {quizScore} / {quiz.length}</span>
+                  {quizScore === quiz.length ? (
+                    <span className="text-emerald-400">● 100% PERFECT</span>
+                  ) : (
+                    <span className="text-amber-400">● REVIEW RECOMMENDED</span>
+                  )}
                 </div>
               )}
             </div>
@@ -145,30 +241,31 @@ export default function LessonPage({
               {quiz.map((q, qIndex) => {
                 const selected = selectedAnswers[q.id];
                 const isCorrect = selected === q.correctIndex;
+                const optionLetters = ['A', 'B', 'C', 'D'];
 
                 return (
-                  <div key={q.id} className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
-                    <div className="flex items-start gap-2 font-sans font-semibold text-slate-900 text-sm mb-3">
-                      <span className="font-mono text-xs text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">
+                  <div key={q.id} className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+                    <div className="flex items-start gap-2.5 font-sans font-bold text-slate-900 text-sm sm:text-base mb-4">
+                      <span className="font-mono text-xs font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-300 flex-shrink-0">
                         Q{qIndex + 1}
                       </span>
                       <span>{q.question}</span>
                     </div>
 
-                    {/* Options */}
-                    <div className="space-y-2">
+                    {/* Options List */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       {q.options.map((opt, optIndex) => {
                         const isThisSelected = selected === optIndex;
-                        let optionStyle = 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-amber-50';
+                        let optionStyle = 'bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-700';
 
                         if (submitted) {
                           if (optIndex === q.correctIndex) {
-                            optionStyle = 'bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold';
+                            optionStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold ring-2 ring-emerald-300';
                           } else if (isThisSelected && !isCorrect) {
-                            optionStyle = 'bg-rose-50 border-rose-400 text-rose-950';
+                            optionStyle = 'bg-rose-50 border-rose-400 text-rose-950 line-through opacity-80';
                           }
                         } else if (isThisSelected) {
-                          optionStyle = 'bg-amber-100 border-amber-400 text-amber-950 font-semibold ring-2 ring-amber-300';
+                          optionStyle = 'bg-amber-100 border-amber-500 text-amber-950 font-bold ring-2 ring-amber-300';
                         }
 
                         return (
@@ -176,9 +273,15 @@ export default function LessonPage({
                             key={optIndex}
                             type="button"
                             onClick={() => handleSelectOption(q.id, optIndex)}
-                            className={`w-full text-left p-3 rounded-lg border text-xs font-sans transition-all flex items-center justify-between ${optionStyle}`}
+                            className={`w-full text-left p-3 rounded-xl border text-xs font-sans transition-all flex items-center justify-between gap-2.5 ${optionStyle}`}
                           >
-                            <span>{opt}</span>
+                            <div className="flex items-center gap-2.5">
+                              <span className="w-5 h-5 rounded-full bg-black/5 text-slate-700 font-mono text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+                                {optionLetters[optIndex]}
+                              </span>
+                              <span className="leading-snug">{opt}</span>
+                            </div>
+
                             {submitted && optIndex === q.correctIndex && (
                               <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                             )}
@@ -190,13 +293,17 @@ export default function LessonPage({
                       })}
                     </div>
 
-                    {/* Explanation if submitted */}
+                    {/* Pedagogical Explanation when submitted */}
                     {submitted && (
-                      <div className={`mt-3 p-2.5 rounded-lg text-xs font-sans flex items-start gap-2.5 ${isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`}>
-                        <NovaMascot size="xs" state={isCorrect ? 'celebrating' : 'hint'} className="mt-0.5" />
+                      <div className={`mt-3.5 p-3 rounded-xl text-xs font-sans flex items-start gap-2.5 ${
+                        isCorrect 
+                          ? 'bg-emerald-50 text-emerald-900 border border-emerald-300' 
+                          : 'bg-rose-50 text-rose-900 border border-rose-300'
+                      }`}>
+                        <NovaMascot size="xs" state={isCorrect ? 'celebrating' : 'thinking'} className="mt-0.5 flex-shrink-0" />
                         <div>
-                          <strong>{isCorrect ? '✓ Correct! ' : '✗ Explanation: '}</strong>
-                          {q.explanation}
+                          <strong>{isCorrect ? '✓ Correct Understanding: ' : '✗ Conceptual Clarification: '}</strong>
+                          <span>{q.explanation}</span>
                         </div>
                       </div>
                     )}
@@ -205,30 +312,32 @@ export default function LessonPage({
               })}
             </div>
 
-            {/* Submit / Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+            {/* Quiz Controls & Actions */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-200">
               {!submitted ? (
                 <button
                   onClick={handleSubmitQuiz}
                   disabled={Object.keys(selectedAnswers).length < quiz.length}
-                  className={`px-6 py-2.5 rounded-xl font-mono text-xs font-bold uppercase transition-all shadow ${
+                  className={`btn-primary-tactile text-xs py-2.5 px-6 rounded-xl uppercase tracking-wider ${
                     Object.keys(selectedAnswers).length < quiz.length
-                      ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
-                      : 'bg-amber-500 hover:bg-amber-600 text-slate-950 active:scale-95'
+                      ? 'opacity-50 cursor-not-allowed pointer-events-none'
+                      : ''
                   }`}
                 >
-                  Verify Quiz Answers
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>Verify Quiz Answers</span>
                 </button>
               ) : (
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => { setSubmitted(false); setSelectedAnswers({}); }}
-                    className="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono text-xs font-semibold rounded-lg border border-slate-300 transition-all"
+                    className="btn-secondary-tactile text-xs py-2 px-3 rounded-lg"
                   >
-                    Retake Quiz
+                    <RotateCcw className="w-3.5 h-3.5 text-amber-700" />
+                    <span>Retake Quiz</span>
                   </button>
-                  <span className="text-xs font-mono text-emerald-700 font-bold flex items-center gap-1.5">
-                    <NovaMascot size="xs" state="celebrating" />
+                  <span className="text-xs font-mono text-emerald-800 font-bold flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
                     +50 XP Credited to Cadet Profile!
                   </span>
                 </div>
@@ -237,17 +346,18 @@ export default function LessonPage({
               {onGoToMission && (
                 <button
                   onClick={onGoToMission}
-                  className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-mono text-xs font-bold rounded-xl shadow-md transition-all flex items-center gap-2 hover:scale-105 active:scale-95"
+                  className="btn-primary-tactile text-xs py-2.5 px-5 rounded-xl uppercase tracking-wider"
                 >
-                  <Cpu className="w-3.5 h-3.5 text-cyan-400" />
+                  <Cpu className="w-3.5 h-3.5 text-cyan-200" />
                   <span>Launch Bell State Lab</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
-          </div>
+          </section>
         )}
-      </div>
+      </article>
+
     </div>
   );
 }

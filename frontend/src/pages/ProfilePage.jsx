@@ -230,17 +230,17 @@ export default function ProfilePage({
       <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <button
           onClick={onBackToDashboard}
-          className="px-3.5 py-2 bg-slate-900/90 hover:bg-slate-900 text-slate-200 hover:text-white font-mono text-xs font-semibold rounded-xl border border-white/20 transition-all flex items-center gap-2 shadow-paper hover:-translate-x-0.5"
+          className="btn-ghost-tactile text-xs px-3.5 py-1.5 rounded-xl"
         >
           <ArrowLeft className="w-4 h-4 text-emerald-400" />
-          <span>Back to Expedition Control</span>
+          <span>Back to Syllabus</span>
         </button>
 
         <div className="flex items-center gap-3">
           <button
             onClick={loadProfileData}
             disabled={loading}
-            className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-slate-200 font-mono text-xs font-bold rounded-lg border border-white/20 transition-all flex items-center gap-1.5"
+            className="btn-secondary-tactile text-xs px-3 py-1.5 rounded-lg"
             title="Refresh profile data from Supabase"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -250,7 +250,7 @@ export default function ProfilePage({
           {onSignOut && (
             <button
               onClick={onSignOut}
-              className="px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-mono text-xs font-bold rounded-lg border border-rose-500/40 transition-all"
+              className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 font-mono text-xs font-bold rounded-lg border border-rose-500/30 transition-all"
             >
               Sign Out
             </button>

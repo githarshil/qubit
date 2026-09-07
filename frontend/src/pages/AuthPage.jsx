@@ -102,15 +102,15 @@ export default function AuthPage({ onAuthenticated, onBack }) {
       {onBack && (
         <button
           onClick={onBack}
-          className="mb-4 inline-flex items-center gap-2 text-xs font-mono font-bold text-cream hover:text-white bg-slate-900/70 hover:bg-slate-900 px-4 py-2 rounded-full border border-white/20 transition-all shadow-paper hover:-translate-x-0.5"
+          className="mb-4 btn-ghost-tactile text-xs px-4 py-2 rounded-xl"
         >
           <ArrowLeft className="w-4 h-4 text-emerald-400" />
-          <span>Return to Hero Section</span>
+          <span>Return to Overview</span>
         </button>
       )}
 
       {/* Scrapbook Manila Folder Card */}
-      <div className="relative w-full max-w-md bg-cream rounded-2xl p-8 shadow-paper-lift border-2 border-amber-300 text-slate-800">
+      <div className="relative w-full max-w-md paper-card-lift p-8 border-2 border-amber-300 text-slate-800">
         {/* Decorative Tape & Pushpins */}
         <Pushpin color="red" className="absolute -top-3 left-10" />
         <Pushpin color="gold" className="absolute -top-3 right-10" />
@@ -139,7 +139,7 @@ export default function AuthPage({ onAuthenticated, onBack }) {
             type="button"
             onClick={handleDemoLogin}
             disabled={loading}
-            className="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-mono text-xs font-bold rounded-lg shadow transition-all hover:scale-105 active:scale-95 flex items-center gap-1"
+            className="btn-secondary-tactile text-xs py-1.5 px-3 rounded-lg"
           >
             <span>Demo Login</span>
             <ArrowRight className="w-3 h-3" />
@@ -199,9 +199,9 @@ export default function AuthPage({ onAuthenticated, onBack }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg font-mono text-xs font-bold tracking-wider uppercase shadow-md transition-all flex items-center justify-center gap-2"
+            className="btn-primary-tactile w-full py-2.5 rounded-xl uppercase tracking-wider text-xs font-bold"
           >
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <ShieldCheck className="w-4 h-4 text-emerald-300" />
             <span>{loading ? 'AUTHENTICATING...' : isSignUp ? 'ENROLL CADET DOSSIER' : 'ENTER LABORATORY'}</span>
           </button>
         </form>

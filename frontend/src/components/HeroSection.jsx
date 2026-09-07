@@ -10,7 +10,7 @@ export default function HeroSection({
   onExploreUniverse = () => {} 
 }) {
   return (
-    <section className="relative w-full h-full max-h-screen overflow-hidden flex items-center justify-center select-none text-slate-100">
+    <section className="relative w-full h-screen max-h-screen overflow-hidden flex items-center justify-center select-none text-slate-100">
       
       {/* ========================================================================= */}
       {/* SUBTLE CUTTING-MAT INTEGRATION: Faint Quantum Notebook Markings (No Blue) */}

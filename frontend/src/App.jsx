@@ -9,6 +9,8 @@ import HeroSection from './components/HeroSection';
 import ErrorBoundary from './components/ErrorBoundary';
 import { CURRICULUM } from './data/curriculum';
 import CuttingMatBackground from './components/CuttingMatBackground';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -200,36 +202,44 @@ export default function App() {
   }
 
   // Render view
-  if (currentScreen === 'hero') {
-    return (
-      <main className="relative h-screen w-screen overflow-hidden selection:bg-amber-300 selection:text-slate-900 bg-[#094c41]">
-        <CuttingMatBackground />
-        <div className="relative z-10 h-full w-full">
-          <HeroSection
-            isAuthenticated={!!user}
-            onBeginJourney={() => {
-              const target = user ? 'dashboard' : 'auth';
-              navigateTo(target);
-            }}
-            onExploreUniverse={() => {
-              const target = user ? 'dashboard' : 'auth';
-              navigateTo(target);
-            }}
-            onLogin={() => {
-              navigateTo('auth');
-            }}
-          />
-        </div>
-      </main>
-    );
-  }
-
   return (
-    <main className="relative min-h-screen selection:bg-amber-300 selection:text-slate-900 bg-[#094c41]">
+    <div className="min-h-screen flex flex-col selection:bg-amber-300 selection:text-slate-900 bg-[#073b32] relative">
       <CuttingMatBackground />
 
-      <div className="relative z-10">
+      {/* Persistent Global Learning Platform Navbar (hidden on hero section) */}
+      {currentScreen !== 'hero' && (
+        <Navbar
+          currentScreen={currentScreen}
+          onNavigate={navigateTo}
+          user={user}
+          userProgress={userProgress}
+          activeLevel={selectedLevel || CURRICULUM.levels[0]}
+          activeMission={selectedMission || CURRICULUM.challenge}
+          onSignOut={handleSignOut}
+        />
+      )}
+
+      {/* Main Viewport Workspace with breathing room for floating navbar on non-hero pages */}
+      <main className={`relative z-10 flex-1 flex flex-col ${currentScreen !== 'hero' ? 'pt-16 sm:pt-20' : ''}`}>
         <ErrorBoundary>
+          {currentScreen === 'hero' && (
+            <div className="flex-1 flex flex-col">
+              <HeroSection
+                isAuthenticated={!!user}
+                onBeginJourney={() => {
+                  const target = user ? 'dashboard' : 'auth';
+                  navigateTo(target);
+                }}
+                onExploreUniverse={() => {
+                  navigateTo('dashboard');
+                }}
+                onLogin={() => {
+                  navigateTo('auth');
+                }}
+              />
+            </div>
+          )}
+
           {currentScreen === 'auth' && (
             <AuthPage 
               onAuthenticated={handleAuthenticated} 
@@ -277,7 +287,16 @@ export default function App() {
             />
           )}
         </ErrorBoundary>
-      </div>
-    </main>
+      </main>
+
+      {/* Persistent Platform Footer across curriculum & lab views */}
+      {currentScreen !== 'hero' && (
+        <Footer 
+          onNavigate={navigateTo}
+          onSelectLevel={handleSelectLevel}
+          levels={CURRICULUM.levels}
+        />
+      )}
+    </div>
   );
 }
