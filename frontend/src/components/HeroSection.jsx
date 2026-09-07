@@ -188,7 +188,7 @@ export default function HeroSection({
 
               {/* LAYER 2: Primary Specimen Mount Card */}
               <div 
-                className="relative z-10 w-full bg-[#faf7ed] p-2.5 sm:p-3.5 rounded shadow-paper border border-stone-300 -rotate-0.5 sm:-rotate-1 transition-transform duration-500 hover:rotate-0 group/artwork"
+                className="relative z-10 w-full bg-[#faf7ed] bg-dot-paper p-2.5 sm:p-3.5 rounded shadow-paper border border-stone-300 -rotate-0.5 sm:-rotate-1 transition-transform duration-500 hover:rotate-0 group/artwork"
                 style={{
                   boxShadow: '0 18px 36px -6px rgba(0, 0, 0, 0.6), 0 6px 14px -3px rgba(0, 0, 0, 0.35), inset 0 0 10px rgba(216, 185, 143, 0.3)'
                 }}

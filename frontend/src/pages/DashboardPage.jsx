@@ -36,7 +36,7 @@ export default function DashboardPage({
   return (
     <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto">
       {/* Top Header / Dossier Bar */}
-      <header className="relative bg-cream rounded-2xl p-4 md:p-6 shadow-paper border-2 border-amber-300 text-slate-800 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <header className="relative bg-dot-paper rounded-2xl p-4 md:p-6 shadow-paper border-2 border-amber-300 text-slate-800 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
         <Pushpin color="red" className="absolute -top-3 left-8" />
         <Pushpin color="gold" className="absolute -top-3 right-8" />
         <Tape position="top" angle="rotate-2" className="-top-3 left-1/2 -translate-x-1/2 w-36" />
@@ -152,10 +152,10 @@ export default function DashboardPage({
               key={lvl.id}
               className={`relative rounded-2xl p-5 shadow-paper transition-all duration-300 flex flex-col justify-between ${lvl.rotation} ${
                 isActive
-                  ? 'bg-cream border-2 border-amber-400 ring-4 ring-amber-400/30 shadow-paper-lift -translate-y-1'
+                  ? 'bg-dot-paper border-2 border-amber-400 ring-4 ring-amber-400/30 shadow-paper-lift -translate-y-1'
                   : isCompleted
-                  ? 'bg-creamCard border border-slate-300 opacity-95 hover:scale-[1.02]'
-                  : 'bg-slate-800/80 border border-slate-700 opacity-70 cursor-not-allowed'
+                  ? 'bg-dot-paper border border-slate-300 opacity-95 hover:scale-[1.02]'
+                  : 'bg-dot-paper-dark border border-slate-700 opacity-70 cursor-not-allowed'
               }`}
             >
               {/* Pushpin & Tape */}
@@ -288,7 +288,7 @@ export default function DashboardPage({
           </div>
 
           {/* Quick preview card of the formula */}
-          <div className="bg-cream rounded-xl p-4 border-2 border-amber-300 shadow-paper text-slate-800 w-full md:w-72 rotate-2">
+          <div className="bg-dot-paper rounded-xl p-4 border-2 border-amber-300 shadow-paper text-slate-800 w-full md:w-72 rotate-2">
             <Pushpin color="gold" className="absolute -top-2 right-4" />
             <div className="flex items-center justify-between border-b border-amber-200 pb-1.5 mb-2">
               <div className="text-[10px] font-mono text-amber-800 font-bold uppercase tracking-wider">
