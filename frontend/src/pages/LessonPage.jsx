@@ -3,7 +3,7 @@ import Pushpin from '../components/Pushpin';
 import Tape from '../components/Tape';
 import Stamp from '../components/Stamp';
 import NovaMascot from '../components/NovaMascot';
-import confetti from 'canvas-confetti';
+import { triggerConfetti } from '../utils/confetti';
 import { 
   ArrowLeft, 
   ArrowRight, 
@@ -47,7 +47,7 @@ export default function LessonPage({
     setSubmitted(true);
 
     if (score === quiz.length) {
-      confetti({
+      triggerConfetti({
         particleCount: 80,
         spread: 70,
         origin: { y: 0.6 }

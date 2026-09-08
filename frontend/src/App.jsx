@@ -1,16 +1,32 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { supabase } from './supabaseClient';
-import AuthPage from './pages/AuthPage';
-import DashboardPage from './pages/DashboardPage';
-import LessonPage from './pages/LessonPage';
-import LabPage from './pages/LabPage';
-import ProfilePage from './pages/ProfilePage';
 import HeroSection from './components/HeroSection';
 import ErrorBoundary from './components/ErrorBoundary';
 import { CURRICULUM } from './data/curriculum';
 import CuttingMatBackground from './components/CuttingMatBackground';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+
+// Route-based async code splitting
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const LessonPage = lazy(() => import('./pages/LessonPage'));
+const LabPage = lazy(() => import('./pages/LabPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+
+function QuantumPageFallback() {
+  return (
+    <div className="flex-1 min-h-[60vh] flex flex-col items-center justify-center p-8 text-center select-none">
+      <div className="w-10 h-10 rounded-full border-2 border-amber-400 border-t-transparent animate-spin mb-4" />
+      <span className="font-mono text-xs text-amber-300 font-bold tracking-wider">
+        LOADING QUANTUM MODULE...
+      </span>
+      <span className="text-[11px] text-emerald-400/80 font-mono mt-1">
+        Synchronizing state vector
+      </span>
+    </div>
+  );
+}
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -222,70 +238,72 @@ export default function App() {
       {/* Main Viewport Workspace with breathing room for floating navbar on non-hero pages */}
       <main className={`relative z-10 flex-1 flex flex-col ${currentScreen !== 'hero' ? 'pt-16 sm:pt-20' : ''}`}>
         <ErrorBoundary>
-          {currentScreen === 'hero' && (
-            <div className="flex-1 flex flex-col">
-              <HeroSection
-                isAuthenticated={!!user}
-                onBeginJourney={() => {
-                  const target = user ? 'dashboard' : 'auth';
-                  navigateTo(target);
-                }}
-                onExploreUniverse={() => {
-                  navigateTo('dashboard');
-                }}
-                onLogin={() => {
-                  navigateTo('auth');
-                }}
+          <Suspense fallback={<QuantumPageFallback />}>
+            {currentScreen === 'hero' && (
+              <div className="flex-1 flex flex-col">
+                <HeroSection
+                  isAuthenticated={!!user}
+                  onBeginJourney={() => {
+                    const target = user ? 'dashboard' : 'auth';
+                    navigateTo(target);
+                  }}
+                  onExploreUniverse={() => {
+                    navigateTo('dashboard');
+                  }}
+                  onLogin={() => {
+                    navigateTo('auth');
+                  }}
+                />
+              </div>
+            )}
+
+            {currentScreen === 'auth' && (
+              <AuthPage 
+                onAuthenticated={handleAuthenticated} 
+                onBack={() => navigateTo('hero')}
               />
-            </div>
-          )}
+            )}
 
-          {currentScreen === 'auth' && (
-            <AuthPage 
-              onAuthenticated={handleAuthenticated} 
-              onBack={() => navigateTo('hero')}
-            />
-          )}
+            {currentScreen === 'dashboard' && (
+              <DashboardPage
+                user={user}
+                userProgress={userProgress}
+                onSelectLevel={handleSelectLevel}
+                onSelectMission={handleSelectMission}
+                onGoToProfile={() => navigateTo('profile')}
+                onSignOut={handleSignOut}
+                onGoToHero={() => navigateTo('hero')}
+              />
+            )}
 
-          {currentScreen === 'dashboard' && (
-            <DashboardPage
-              user={user}
-              userProgress={userProgress}
-              onSelectLevel={handleSelectLevel}
-              onSelectMission={handleSelectMission}
-              onGoToProfile={() => navigateTo('profile')}
-              onSignOut={handleSignOut}
-              onGoToHero={() => navigateTo('hero')}
-            />
-          )}
+            {currentScreen === 'profile' && (
+              <ProfilePage
+                user={user}
+                userProgress={userProgress}
+                onSelectLevel={handleSelectLevel}
+                onSelectMission={handleSelectMission}
+                onBackToDashboard={() => navigateTo('dashboard')}
+                onSignOut={handleSignOut}
+              />
+            )}
 
-          {currentScreen === 'profile' && (
-            <ProfilePage
-              user={user}
-              userProgress={userProgress}
-              onSelectLevel={handleSelectLevel}
-              onSelectMission={handleSelectMission}
-              onBackToDashboard={() => navigateTo('dashboard')}
-              onSignOut={handleSignOut}
-            />
-          )}
+            {currentScreen === 'lesson' && (
+              <LessonPage
+                level={selectedLevel || CURRICULUM.levels[0]}
+                onBack={() => navigateTo('dashboard')}
+                onGoToMission={() => handleSelectMission(CURRICULUM.challenge)}
+                onQuizComplete={handleQuizComplete}
+              />
+            )}
 
-          {currentScreen === 'lesson' && (
-            <LessonPage
-              level={selectedLevel || CURRICULUM.levels[0]}
-              onBack={() => navigateTo('dashboard')}
-              onGoToMission={() => handleSelectMission(CURRICULUM.challenge)}
-              onQuizComplete={handleQuizComplete}
-            />
-          )}
-
-          {currentScreen === 'lab' && (
-            <LabPage
-              challenge={selectedMission || CURRICULUM.challenge}
-              onBack={() => navigateTo('dashboard')}
-              onCompleteMission={handleMissionComplete}
-            />
-          )}
+            {currentScreen === 'lab' && (
+              <LabPage
+                challenge={selectedMission || CURRICULUM.challenge}
+                onBack={() => navigateTo('dashboard')}
+                onCompleteMission={handleMissionComplete}
+              />
+            )}
+          </Suspense>
         </ErrorBoundary>
       </main>
 

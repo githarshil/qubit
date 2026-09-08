@@ -1,12 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import CircuitCanvas from '../components/CircuitCanvas';
 import CRTMonitor from '../components/CRTMonitor';
-import NovaGuide from '../components/NovaGuide';
 import NovaMascot from '../components/NovaMascot';
 import Pushpin from '../components/Pushpin';
 import Tape from '../components/Tape';
 import Stamp from '../components/Stamp';
-import confetti from 'canvas-confetti';
+import { triggerConfetti } from '../utils/confetti';
+
+const NovaGuide = lazy(() => import('../components/NovaGuide'));
 import { 
   ArrowLeft, 
   Award, 
@@ -87,7 +88,7 @@ export default function LabPage({
       }
 
       if (data.passed) {
-        confetti({
+        triggerConfetti({
           particleCount: 100,
           spread: 80,
           origin: { y: 0.5 }
@@ -143,7 +144,7 @@ export default function LabPage({
       setNovaMood('celebrating');
       setShowCelebrationModal(true);
       if (onCompleteMission) onCompleteMission(challenge.id, 150);
-      confetti({ particleCount: 90, spread: 70, origin: { y: 0.5 } });
+      triggerConfetti({ particleCount: 90, spread: 70, origin: { y: 0.5 } });
     } else {
       setNovaSpeech(message);
       setNovaMood('thinking');
@@ -281,20 +282,30 @@ export default function LabPage({
 
         {/* Right Column: Full-Height Nova AI Guide with Chat History (5 cols) */}
         <div className="lg:col-span-5 flex flex-col self-stretch h-full">
-          <NovaGuide
-            initialMessage={novaSpeech}
-            mood={novaMood}
-            onAskNova={handleAskNova}
-            lessonId="Entanglement & Bell States"
-            missionId={challenge?.id || 'bell-state'}
-            circuitData={circuit}
-            simulationResult={simulationResult}
-            suggestedActions={[
-              "Explain why |01⟩ is zero",
-              "What is spooky action at a distance?",
-              "How does the CNOT gate work?"
-            ]}
-          />
+          <Suspense fallback={
+            <div className="h-full min-h-[420px] rounded-xl border border-amber-300/40 bg-amber-50/80 p-6 flex flex-col items-center justify-center text-center">
+              <NovaMascot size="lg" state="thinking" mood="thinking" />
+              <div className="mt-3 font-mono text-xs text-amber-900 font-bold animate-pulse">
+                INITIALIZING NOVA AI ASSISTANT...
+              </div>
+              <p className="text-[11px] text-slate-500 font-sans mt-1">Connecting quantum hypervisor uplink</p>
+            </div>
+          }>
+            <NovaGuide
+              initialMessage={novaSpeech}
+              mood={novaMood}
+              onAskNova={handleAskNova}
+              lessonId="Entanglement & Bell States"
+              missionId={challenge?.id || 'bell-state'}
+              circuitData={circuit}
+              simulationResult={simulationResult}
+              suggestedActions={[
+                "Explain why |01⟩ is zero",
+                "What is spooky action at a distance?",
+                "How does the CNOT gate work?"
+              ]}
+            />
+          </Suspense>
         </div>
       </div>
 
