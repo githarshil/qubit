@@ -107,7 +107,7 @@ class AiAskRequest(BaseModel):
     query: str
     lesson_id: Optional[str] = None
     mission_id: Optional[str] = None
-    circuit: Optional[Dict[str, Any]] = None
+    circuit: Optional[Any] = None
     simulation_result: Optional[Dict[str, Any]] = None
 
 class AiAskSource(BaseModel):
@@ -154,6 +154,7 @@ def ai_ask(req: AiAskRequest):
         nova_req = NovaChatRequest(
             message=req.query,
             context="general",
+            circuit_data=req.circuit,
             simulation_result=req.simulation_result,
         )
         nova_resp = get_nova_response(nova_req)

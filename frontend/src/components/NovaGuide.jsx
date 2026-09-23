@@ -228,14 +228,16 @@ export default function NovaGuide({
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.rate = 0.95;
-    utterance.pitch = 1.0;
+    utterance.pitch = 1.18;
     utterance.volume = 1.0;
     utterance.lang = 'en-US';
 
-    // Try to pick a pleasant voice
+    // Prefer light, smooth female voices
     const voices = synthRef.current.getVoices();
     const preferred = voices.find(v =>
-      v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Zira')
+      v.name.includes('Swara') || v.name.includes('Neerja') || v.name.includes('Heera') ||
+      v.name.includes('Jenny') || v.name.includes('Aria') || v.name.includes('Google') ||
+      v.name.includes('Samantha') || v.name.includes('Zira') || v.name.includes('Victoria')
     );
     if (preferred) utterance.voice = preferred;
 

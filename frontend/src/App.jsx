@@ -6,6 +6,7 @@ import { CURRICULUM } from './data/curriculum';
 import CuttingMatBackground from './components/CuttingMatBackground';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import AIAssistantBubble from './components/AIAssistantBubble';
 
 // Route-based async code splitting
 const AuthPage = lazy(() => import('./pages/AuthPage'));
@@ -48,6 +49,13 @@ export default function App() {
       badges: ['Quantum Apprentice']
     };
   });
+
+  // Shared Quantum Circuit and Simulation State (Source of Truth for Lab & NOVA)
+  const [labCircuit, setLabCircuit] = useState([
+    { type: 'H', target: 0, step: 0 },
+    { type: 'CNOT', control: 0, target: 1, step: 1 },
+  ]);
+  const [labSimulationResult, setLabSimulationResult] = useState(null);
 
   // Save progress locally whenever it changes
   useEffect(() => {
@@ -301,6 +309,10 @@ export default function App() {
                 challenge={selectedMission || CURRICULUM.challenge}
                 onBack={() => navigateTo('dashboard')}
                 onCompleteMission={handleMissionComplete}
+                circuit={labCircuit}
+                setCircuit={setLabCircuit}
+                simulationResult={labSimulationResult}
+                setSimulationResult={setLabSimulationResult}
               />
             )}
           </Suspense>
@@ -315,6 +327,14 @@ export default function App() {
           levels={CURRICULUM.levels}
         />
       )}
+
+      {/* Global Floating AI Assistant — persists across all pages with live circuit awareness */}
+      <AIAssistantBubble
+        lessonId={currentScreen === 'lab' ? 'Entanglement & Bell States' : null}
+        missionId={currentScreen === 'lab' ? (selectedMission?.id || 'bell-state') : null}
+        circuit={labCircuit}
+        simulationResult={labSimulationResult}
+      />
     </div>
   );
 }
