@@ -5,7 +5,7 @@
  * In local development, falls back to http://127.0.0.1:8000.
  */
 const DEFAULT_DEV_URL = 'http://127.0.0.1:8000';
-const DEFAULT_PROD_URL = 'https://quantum-quest-api-production-be5f.up.railway.app';
+const DEFAULT_PROD_URL = 'https://quantum-quest-api-production.up.railway.app';
 
 export const API_BASE_URL = (
   import.meta.env.VITE_API_URL ||
