@@ -1,22 +1,24 @@
 import React, { useState } from 'react';
-import { 
-  Compass, 
-  BookOpen, 
-  Cpu, 
-  User, 
-  Zap, 
-  LogOut, 
-  Menu, 
+import {
+  Compass,
+  BookOpen,
+  Cpu,
+  User,
+  Zap,
+  LogOut,
+  Menu,
   X,
-  LogIn
+  LogIn,
+  Swords,
+  Binary
 } from 'lucide-react';
 
 export default function Navbar({
   currentScreen = 'hero',
-  onNavigate = () => {},
+  onNavigate = () => { },
   user = null,
   userProgress = { xp: 300, completedLevels: [] },
-  onSignOut = () => {}
+  onSignOut = () => { }
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -27,6 +29,8 @@ export default function Navbar({
     { id: 'hero', label: 'Walkthrough', icon: Compass },
     { id: 'dashboard', label: 'Syllabus', icon: BookOpen },
     { id: 'lab', label: 'Lab', icon: Cpu },
+    { id: 'algorithms', label: 'Algorithms', icon: Binary },
+    { id: 'arena', label: 'Arena', icon: Swords },
     { id: 'profile', label: 'Dossier', icon: User },
   ];
 
@@ -49,9 +53,9 @@ export default function Navbar({
           title="Return to Hero Walkthrough"
         >
           <div className="w-6 h-6 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xs group-hover:border-amber-400/40 group-hover:scale-105 transition-all">
-            <img 
-              src="/favicon.svg" 
-              alt="Quantum Quest" 
+            <img
+              src="/favicon.svg"
+              alt="Quantum Quest"
               className="w-4 h-4 rounded object-contain"
             />
           </div>
@@ -68,11 +72,10 @@ export default function Navbar({
               <button
                 key={item.id}
                 onClick={() => handleNav(item.id)}
-                className={`h-6 px-3 rounded-full text-[11px] font-mono font-medium flex items-center justify-center transition-all duration-200 ${
-                  isActive
+                className={`h-6 px-3 rounded-full text-[11px] font-mono font-medium flex items-center justify-center transition-all duration-200 ${isActive
                     ? 'bg-amber-400/20 text-amber-300 font-bold border border-amber-400/40 shadow-[0_2px_10px_rgba(245,158,11,0.2),inset_0_1px_1px_rgba(255,255,255,0.25)] backdrop-blur-md'
                     : 'text-slate-300 hover:text-white hover:bg-white/10'
-                }`}
+                  }`}
               >
                 {item.label}
               </button>
@@ -82,7 +85,7 @@ export default function Navbar({
 
         {/* Right Actions: XP Pill + Integrated Cadet/SignOut Pill */}
         <div className="relative z-10 flex items-center gap-2 flex-shrink-0">
-          
+
           {/* XP Pill */}
           <button
             onClick={() => handleNav('profile')}
@@ -94,24 +97,27 @@ export default function Navbar({
           </button>
 
           {/* Auth State */}
-          {isAuthed ? (
+          {isAuthed || currentScreen === 'algorithms' ? (
             /* Integrated Cadet Pill with Internal Sign Out Button */
-            <div className="h-7 pl-2.5 pr-1 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all">
+            <div className="h-7 pl-2.5 pr-2 rounded-full bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center gap-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all">
               <button
                 onClick={() => handleNav('profile')}
-                className="text-[11px] font-mono font-medium text-slate-100 hover:text-white truncate max-w-[90px] sm:max-w-[110px]"
+                className="text-[11px] font-mono font-medium text-slate-100 hover:text-white truncate max-w-[110px] flex items-center gap-1"
                 title="Open Cadet Dossier"
               >
-                {user?.email?.split('@')[0] || 'Cadet'}
+                <span>{user?.email?.split('@')[0] || 'cadet.demo'}</span>
+                <span className="text-[10px] text-slate-300 font-sans">→</span>
               </button>
 
-              <button
-                onClick={onSignOut}
-                className="w-5 h-5 rounded-full hover:bg-rose-500/25 text-slate-400 hover:text-rose-300 flex items-center justify-center transition-colors"
-                title="Sign Out"
-              >
-                <LogOut className="w-3 h-3" />
-              </button>
+              {isAuthed && (
+                <button
+                  onClick={onSignOut}
+                  className="w-4 h-4 rounded-full hover:bg-rose-500/25 text-slate-400 hover:text-rose-300 flex items-center justify-center transition-colors ml-0.5"
+                  title="Sign Out"
+                >
+                  <LogOut className="w-2.5 h-2.5" />
+                </button>
+              )}
             </div>
           ) : (
             <button
@@ -145,11 +151,10 @@ export default function Navbar({
               <button
                 key={item.id}
                 onClick={() => handleNav(item.id)}
-                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-mono font-medium transition-all text-left ${
-                  isActive
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-mono font-medium transition-all text-left ${isActive
                     ? 'bg-amber-400/20 text-amber-300 font-bold border border-amber-400/40 shadow-sm backdrop-blur-md'
                     : 'text-slate-200 hover:text-white hover:bg-white/10'
-                }`}
+                  }`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{item.label}</span>

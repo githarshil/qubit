@@ -1,0 +1,39 @@
+<!-- Circuit Duel hero: copy into your existing page and replace asset paths as needed -->
+<section class="duel-hero" aria-label="Circuit Duel matchup">
+  <div class="duel-bg"></div>
+
+  <div class="duel-character duel-character--left">
+    <img src="/assets/quantum-explorer.svg" alt="Quantum Explorer">
+    <span class="duel-name">YOU</span>
+    <span class="duel-role">QUANTUM EXPLORER</span>
+  </div>
+
+  <div class="duel-center">
+    <img class="duel-vs" src="/assets/circuit-duel-vs.svg" alt="VS">
+    <button class="duel-start" type="button">TAP TO START</button>
+  </div>
+
+  <div class="duel-character duel-character--right">
+    <img src="/assets/quantum-ai-rival.svg" alt="Quantum AI Rival">
+    <span class="duel-name">QUBIT APPRENTICE</span>
+    <span class="duel-role duel-role--ai">QUANTUM AI</span>
+  </div>
+</section>
+
+<style>
+.duel-hero{position:relative;display:grid;grid-template-columns:1fr 240px 1fr;align-items:end;min-height:560px;overflow:hidden}
+.duel-bg{position:absolute;inset:0;background:#063d35 url('/assets/quantum-particle-field.svg') center/cover no-repeat;z-index:-1}
+.duel-character{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;animation:duelFloat 3s ease-in-out infinite}
+.duel-character--right{animation-delay:-1.3s}
+.duel-character img{width:min(300px,72%);height:auto;filter:drop-shadow(0 18px 14px rgba(0,0,0,.22))}
+.duel-center{display:flex;flex-direction:column;align-items:center;justify-content:end;padding-bottom:72px}
+.duel-vs{width:210px;filter:drop-shadow(0 10px 18px rgba(255,174,42,.18))}
+.duel-start{margin-top:8px;border:0;background:transparent;color:#f4c84b;font:800 14px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;cursor:pointer;transition:transform .18s ease,opacity .18s ease}
+.duel-start:hover{transform:translateY(-2px);opacity:.85}
+.duel-name{font:900 17px/1.1 Arial,sans-serif;background:#f7f2e6;color:#10182a;padding:9px 15px;border-radius:4px;box-shadow:0 6px 0 rgba(0,0,0,.14)}
+.duel-role{font:800 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:#56ddbd}
+.duel-role--ai{color:#ff7da5}
+@keyframes duelFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media(max-width:800px){.duel-hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;min-height:900px}.duel-character img{width:190px}.duel-center{order:2;padding:10px}.duel-character--right{order:3}.duel-vs{width:140px}}
+@media(prefers-reduced-motion:reduce){.duel-character{animation:none}}
+</style>

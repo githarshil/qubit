@@ -14,6 +14,8 @@ const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const LessonPage = lazy(() => import('./pages/LessonPage'));
 const LabPage = lazy(() => import('./pages/LabPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const CircuitDuelPage = lazy(() => import('./pages/CircuitDuelPage'));
+const QuantumAlgorithmsPage = lazy(() => import('./pages/QuantumAlgorithmsPage'));
 
 function QuantumPageFallback() {
   return (
@@ -32,7 +34,7 @@ function QuantumPageFallback() {
 export default function App() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [currentScreen, setCurrentScreen] = useState('hero'); // 'hero', 'auth', 'dashboard', 'lesson', 'lab', 'profile'
+  const [currentScreen, setCurrentScreen] = useState('hero'); // 'hero', 'auth', 'dashboard', 'lesson', 'lab', 'profile', 'arena'
   const [selectedLevel, setSelectedLevel] = useState(null);
   const [selectedMission, setSelectedMission] = useState(null);
 
@@ -40,10 +42,10 @@ export default function App() {
   const [userProgress, setUserProgress] = useState(() => {
     const saved = localStorage.getItem('quantum_quest_progress');
     if (saved) {
-      try { return JSON.parse(saved); } catch {}
+      try { return JSON.parse(saved); } catch { }
     }
     return {
-      xp: 300,
+      xp: 600,
       completedLevels: ['level-1', 'level-2'],
       completedChallenges: [],
       badges: ['Quantum Apprentice']
@@ -91,6 +93,14 @@ export default function App() {
       'mission': 'lab',
       'results': 'lab',
       'profile': 'profile',
+      'arena': 'arena',
+      'circuit-duel': 'arena',
+      'duel': 'arena',
+      'algorithms': 'algorithms',
+      'quantum-algorithms': 'algorithms',
+      'chapter-select': 'algorithms',
+      'chapters': 'algorithms',
+      'cases': 'algorithms',
     };
 
     if (hash && pathMap[hash]) return pathMap[hash];
@@ -124,7 +134,7 @@ export default function App() {
         if (demoUser) {
           try {
             setUser(JSON.parse(demoUser));
-          } catch {}
+          } catch { }
         }
       }
 
@@ -228,7 +238,7 @@ export default function App() {
   // Render view
   return (
     <div className="min-h-screen flex flex-col selection:bg-amber-300 selection:text-slate-900 bg-[#073b32] relative">
-      <CuttingMatBackground />
+      {currentScreen !== 'algorithms' && <CuttingMatBackground />}
 
       {/* Persistent Global Learning Platform Navbar (hidden on hero section) */}
       {currentScreen !== 'hero' && (
@@ -236,7 +246,7 @@ export default function App() {
           currentScreen={currentScreen}
           onNavigate={navigateTo}
           user={user}
-          userProgress={userProgress}
+          userProgress={currentScreen === 'algorithms' ? { ...userProgress, xp: 600 } : userProgress}
           activeLevel={selectedLevel || CURRICULUM.levels[0]}
           activeMission={selectedMission || CURRICULUM.challenge}
           onSignOut={handleSignOut}
@@ -244,7 +254,7 @@ export default function App() {
       )}
 
       {/* Main Viewport Workspace with breathing room for floating navbar on non-hero pages */}
-      <main className={`relative z-10 flex-1 flex flex-col ${currentScreen !== 'hero' ? 'pt-16 sm:pt-20' : ''}`}>
+      <main className={`relative z-10 flex-1 flex flex-col ${currentScreen === 'hero' ? '' : currentScreen === 'algorithms' ? 'pt-14 sm:pt-16' : 'pt-16 sm:pt-20'}`}>
         <ErrorBoundary>
           <Suspense fallback={<QuantumPageFallback />}>
             {currentScreen === 'hero' && (
@@ -266,8 +276,8 @@ export default function App() {
             )}
 
             {currentScreen === 'auth' && (
-              <AuthPage 
-                onAuthenticated={handleAuthenticated} 
+              <AuthPage
+                onAuthenticated={handleAuthenticated}
                 onBack={() => navigateTo('hero')}
               />
             )}
@@ -304,6 +314,22 @@ export default function App() {
               />
             )}
 
+            {currentScreen === 'arena' && (
+              <CircuitDuelPage
+                onBack={() => navigateTo('dashboard')}
+              />
+            )}
+
+            {currentScreen === 'algorithms' && (
+              <QuantumAlgorithmsPage
+                onBack={() => navigateTo('dashboard')}
+                onSelectCase={(caseInfo) => {
+                  console.log('Selected case:', caseInfo);
+                }}
+                onNavigate={navigateTo}
+              />
+            )}
+
             {currentScreen === 'lab' && (
               <LabPage
                 challenge={selectedMission || CURRICULUM.challenge}
@@ -320,8 +346,8 @@ export default function App() {
       </main>
 
       {/* Persistent Platform Footer across curriculum & lab views */}
-      {currentScreen !== 'hero' && (
-        <Footer 
+      {currentScreen !== 'hero' && currentScreen !== 'algorithms' && (
+        <Footer
           onNavigate={navigateTo}
           onSelectLevel={handleSelectLevel}
           levels={CURRICULUM.levels}
@@ -329,12 +355,14 @@ export default function App() {
       )}
 
       {/* Global Floating AI Assistant — persists across all pages with live circuit awareness */}
-      <AIAssistantBubble
-        lessonId={currentScreen === 'lab' ? 'Entanglement & Bell States' : null}
-        missionId={currentScreen === 'lab' ? (selectedMission?.id || 'bell-state') : null}
-        circuit={labCircuit}
-        simulationResult={labSimulationResult}
-      />
+      {currentScreen !== 'algorithms' && (
+        <AIAssistantBubble
+          lessonId={currentScreen === 'lab' ? 'Entanglement & Bell States' : null}
+          missionId={currentScreen === 'lab' ? (selectedMission?.id || 'bell-state') : null}
+          circuit={labCircuit}
+          simulationResult={labSimulationResult}
+        />
+      )}
     </div>
   );
 }

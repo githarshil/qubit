@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" role="img" aria-labelledby="title desc">
+<title id="title">Circuit Duel VS Badge</title><desc id="desc">Animated original VS badge for Quantum Quest Circuit Duel.</desc>
+<defs>
+  <linearGradient id="gold" x1="0" x2="1"><stop stop-color="#ffb52d"/><stop offset="1" stop-color="#f07c16"/></linearGradient>
+  <radialGradient id="core"><stop stop-color="#1b2b3f"/><stop offset="1" stop-color="#071a28"/></radialGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<style>
+  .badge{animation:badge 2.4s ease-in-out infinite}
+  .ring{animation:ring 2.4s ease-out infinite}
+  .spark{animation:spark 1.8s ease-in-out infinite}
+  @keyframes badge{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.045) rotate(-1deg)}}
+  @keyframes ring{0%{transform:scale(.72);opacity:.8}70%,100%{transform:scale(1.35);opacity:0}}
+  @keyframes spark{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+  @media(prefers-reduced-motion:reduce){.badge,.ring,.spark{animation:none}}
+</style>
+<circle class="ring" cx="130" cy="130" r="74" fill="none" stroke="#ffad2f" stroke-width="3" opacity=".7"/>
+<g class="badge">
+  <polygon points="130,20 214,68 214,162 130,210 46,162 46,68" fill="url(#gold)" opacity=".22"/>
+  <polygon points="130,29 205,72 205,156 130,199 55,156 55,72" fill="url(#core)" stroke="#ffb52d" stroke-width="6"/>
+  <polygon points="130,40 193,77 193,151 130,187 67,151 67,77" fill="none" stroke="#f7a622" stroke-width="2" opacity=".65"/>
+  <text x="130" y="137" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-size="61" font-weight="900" fill="#ffb52d" stroke="#6d3d10" stroke-width="2" paint-order="stroke">VS</text>
+</g>
+<g class="spark" fill="#fff1b4">
+  <path d="M28 78l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+  <path d="M226 69l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+  <circle cx="226" cy="186" r="4"/>
+  <circle cx="34" cy="177" r="3"/>
+</g>
+</svg>

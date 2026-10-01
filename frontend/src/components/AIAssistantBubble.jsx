@@ -346,7 +346,7 @@ function getAudioContext() {
     audioCtx = new AudioContextClass();
   }
   if (audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
+    audioCtx.resume().catch(() => { });
   }
   return audioCtx;
 }
@@ -1175,7 +1175,7 @@ export default function AIAssistantBubble({
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
-        } catch {}
+        } catch { }
       }
       setIsListening(false);
       setVisualState('idle');
@@ -1189,7 +1189,7 @@ export default function AIAssistantBubble({
     if (recognitionRef.current) {
       try {
         recognitionRef.current.abort();
-      } catch {}
+      } catch { }
       recognitionRef.current = null;
     }
 
@@ -1232,8 +1232,8 @@ export default function AIAssistantBubble({
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
-      recognition.lang = voiceLangRef.current === 'hi' 
-        ? 'hi-IN' 
+      recognition.lang = voiceLangRef.current === 'hi'
+        ? 'hi-IN'
         : (navigator.language || 'en-US');
 
       let finalTranscript = '';
@@ -1361,9 +1361,8 @@ export default function AIAssistantBubble({
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-24 right-6 sm:bottom-24 sm:right-24 z-[9995] w-76 max-w-[calc(100vw-2rem)] select-none shadow-[0_16px_36px_rgba(0,0,0,0.6)] rounded-2xl p-3.5 border border-white/15 backdrop-blur-xl bg-slate-950/80 text-slate-100 ring-1 ring-white/10 transition-all ${
-            isExitingToast ? 'animate-toast-exit' : 'animate-toast-pop'
-          }`}
+          className={`fixed bottom-24 right-6 sm:bottom-24 sm:right-24 z-[9995] w-76 max-w-[calc(100vw-2rem)] select-none shadow-[0_16px_36px_rgba(0,0,0,0.6)] rounded-2xl p-3.5 border border-white/15 backdrop-blur-xl bg-slate-950/80 text-slate-100 ring-1 ring-white/10 transition-all ${isExitingToast ? 'animate-toast-exit' : 'animate-toast-pop'
+            }`}
         >
           {/* Scrapbook Masking Tape Accent with frosted glass effect */}
           <div className="absolute -top-2 left-6 w-16 h-3 bg-amber-200/30 backdrop-blur-xs border border-amber-300/40 transform -rotate-2 pointer-events-none rounded-xs" />
@@ -1383,10 +1382,9 @@ export default function AIAssistantBubble({
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
               )}
-              <span className={`font-mono text-[11px] font-bold tracking-wider ${
-                toast.status === 'VALID' ? 'text-emerald-300' :
-                toast.status === 'INVALID' ? 'text-amber-300' : 'text-cyan-300'
-              }`}>
+              <span className={`font-mono text-[11px] font-bold tracking-wider ${toast.status === 'VALID' ? 'text-emerald-300' :
+                  toast.status === 'INVALID' ? 'text-amber-300' : 'text-cyan-300'
+                }`}>
                 {toast.title}
               </span>
             </div>
@@ -1427,15 +1425,14 @@ export default function AIAssistantBubble({
       <button
         type="button"
         onClick={handleToggleChat}
-        className={`fixed bottom-6 right-6 z-[9990] w-14 h-14 rounded-full cursor-pointer select-none transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center backdrop-blur-xl border ${
-          isListening
+        className={`fixed bottom-6 right-6 z-[9990] w-14 h-14 rounded-full cursor-pointer select-none transition-all duration-300 hover:scale-105 active:scale-95 flex items-center justify-center backdrop-blur-xl border ${isListening
             ? 'bg-rose-950/60 border-rose-400/80 shadow-[0_0_25px_rgba(244,63,94,0.5),0_8px_32px_rgba(0,0,0,0.5)]'
             : isSpeaking
               ? 'bg-blue-950/60 border-blue-400/80 shadow-[0_0_25px_rgba(96,165,250,0.5),0_8px_32px_rgba(0,0,0,0.5)]'
               : (isOpen || isClosingChat)
                 ? 'bg-slate-900/70 border-emerald-400/70 shadow-[0_8px_32px_0_rgba(0,0,0,0.5),0_0_20px_rgba(16,185,129,0.35)] ring-2 ring-emerald-400/30'
                 : 'bg-slate-950/50 hover:bg-slate-900/60 border-white/20 hover:border-emerald-400/60 shadow-[0_8px_32px_0_rgba(0,0,0,0.45),0_0_18px_rgba(16,185,129,0.25)]'
-        }`}
+          }`}
         title={isOpen ? "Close Nova AI Assistant" : "Nova AI Companion — Click to chat"}
         aria-label={isOpen ? "Close Nova AI Assistant" : "Open Nova AI Assistant"}
         aria-expanded={isOpen}
@@ -1474,9 +1471,8 @@ export default function AIAssistantBubble({
 
         {/* Voice indicator badge on bubble */}
         {(isListening || isSpeaking) && !isOpen && (
-          <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center shadow-md border border-white/40 backdrop-blur-xs ${
-            isListening ? 'bg-rose-500 text-white animate-pulse' : 'bg-blue-400 text-slate-950'
-          }`}>
+          <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center shadow-md border border-white/40 backdrop-blur-xs ${isListening ? 'bg-rose-500 text-white animate-pulse' : 'bg-blue-400 text-slate-950'
+            }`}>
             {isListening ? <Mic className="w-2.5 h-2.5" /> : <Volume2 className="w-2.5 h-2.5" />}
           </div>
         )}
@@ -1485,9 +1481,8 @@ export default function AIAssistantBubble({
       {/* Floating Glassmorphic Chat Panel (Smooth Pop & Exit Spring Physics) */}
       {(isOpen || isClosingChat) && (
         <div
-          className={`fixed bottom-24 right-6 z-[9989] w-[370px] max-w-[calc(100vw-2rem)] h-[500px] max-h-[calc(100vh-7.5rem)] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_25px_rgba(16,185,129,0.15)] border border-white/15 bg-slate-950/75 backdrop-blur-2xl ring-1 ring-white/10 flex flex-col ${
-            isClosingChat ? 'animate-panel-exit' : 'animate-panel-pop'
-          }`}
+          className={`fixed bottom-24 right-6 z-[9989] w-[370px] max-w-[calc(100vw-2rem)] h-[500px] max-h-[calc(100vh-7.5rem)] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_25px_rgba(16,185,129,0.15)] border border-white/15 bg-slate-950/75 backdrop-blur-2xl ring-1 ring-white/10 flex flex-col ${isClosingChat ? 'animate-panel-exit' : 'animate-panel-pop'
+            }`}
         >
           {/* Top Edge Specular Glare */}
           <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none" />
@@ -1543,11 +1538,10 @@ export default function AIAssistantBubble({
                     return nextLang;
                   });
                 }}
-                className={`px-2 py-0.5 rounded-lg font-mono text-[10px] font-bold border backdrop-blur-xs transition-colors ${
-                  voiceLang === 'hi'
+                className={`px-2 py-0.5 rounded-lg font-mono text-[10px] font-bold border backdrop-blur-xs transition-colors ${voiceLang === 'hi'
                     ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
                     : 'bg-white/10 text-emerald-300 border-white/15 hover:bg-white/15'
-                }`}
+                  }`}
                 title="Toggle Voice Language (English / हिन्दी)"
                 aria-label="Toggle Voice Language"
               >
@@ -1637,11 +1631,10 @@ export default function AIAssistantBubble({
                   )}
                   <div className="max-w-[85%] flex flex-col">
                     <div
-                      className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed backdrop-blur-md shadow-sm ${
-                        isUser
+                      className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed backdrop-blur-md shadow-sm ${isUser
                           ? 'bg-emerald-500/20 text-emerald-100 border border-emerald-400/30 rounded-br-xs font-sans'
                           : 'bg-white/[0.08] text-slate-100 border border-white/10 rounded-tl-xs font-sans whitespace-pre-line'
-                      }`}
+                        }`}
                     >
                       {m.text}
                     </div>
@@ -1659,11 +1652,10 @@ export default function AIAssistantBubble({
                             }
                           }}
                           aria-label={isCurrentlySpeaking ? "Stop speaking this message" : "Speak response aloud"}
-                          className={`inline-flex items-center gap-1 text-[10px] font-mono transition-colors rounded-md px-1.5 py-0.5 hover:bg-white/10 ${
-                            isCurrentlySpeaking
+                          className={`inline-flex items-center gap-1 text-[10px] font-mono transition-colors rounded-md px-1.5 py-0.5 hover:bg-white/10 ${isCurrentlySpeaking
                               ? 'text-blue-400 font-bold'
                               : 'text-slate-400 hover:text-emerald-300'
-                          }`}
+                            }`}
                           title={isCurrentlySpeaking ? "Stop speaking" : "Read aloud"}
                         >
                           {isCurrentlySpeaking ? (
@@ -1709,11 +1701,10 @@ export default function AIAssistantBubble({
               type="button"
               onClick={toggleVoiceInput}
               aria-label={isListening ? "Stop voice input" : "Start voice input"}
-              className={`p-2.5 rounded-xl transition-all flex items-center justify-center flex-shrink-0 backdrop-blur-sm ${
-                isListening
+              className={`p-2.5 rounded-xl transition-all flex items-center justify-center flex-shrink-0 backdrop-blur-sm ${isListening
                   ? 'bg-rose-500 text-white animate-pulse shadow-[0_0_15px_rgba(244,63,94,0.6)] border border-rose-400/60'
                   : 'bg-white/10 hover:bg-white/15 border border-white/15 text-emerald-300 hover:text-emerald-200'
-              }`}
+                }`}
               title={
                 !speechSupported
                   ? "Voice input unsupported in this browser"
